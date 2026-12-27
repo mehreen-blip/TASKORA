@@ -14,15 +14,20 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_main);
 
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
 
-            Intent intent = new Intent(
-                    MainActivity.this,
-                    LoginActivity.class
-            );
+            SessionManager session = new SessionManager(this);
+
+            Intent intent;
+
+            if (session.isLoggedIn()) {
+                intent = new Intent(this, DashboardActivity.class);
+                intent.putExtra("email", session.getEmail());
+            } else {
+                intent = new Intent(this, LoginActivity.class);
+            }
 
             startActivity(intent);
             finish();

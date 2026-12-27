@@ -50,6 +50,8 @@ public class LoginActivity extends AppCompatActivity {
                 );
 
                 if (validUser) {
+                    SessionManager session = new SessionManager(this);
+                    session.saveLogin(email);
                     Toast.makeText(this,
                             "Login successful!",
                             Toast.LENGTH_SHORT).show();

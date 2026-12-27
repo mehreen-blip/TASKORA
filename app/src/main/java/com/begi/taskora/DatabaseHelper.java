@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "Taskora.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     private static final String TABLE_USERS = "users";
 
@@ -28,25 +28,27 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                         "password TEXT)";
 
         db.execSQL(createUsersTable);
-
         String createTasksTable =
                 "CREATE TABLE tasks (" +
                         "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                         "user_email TEXT, " +
                         "title TEXT, " +
                         "description TEXT, " +
-                        "status TEXT DEFAULT 'Pending')";
+                        "status TEXT DEFAULT 'Pending', " +
+                        "is_synced INTEGER DEFAULT 0)";
 
         db.execSQL(createTasksTable);
-    }
 
+    }
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion,
                           int newVersion) {
 
-        db.execSQL("DROP TABLE IF EXISTS users");
-        db.execSQL("DROP TABLE IF EXISTS tasks");
-        onCreate(db);
+        if (oldVersion < 2) {
+            db.execSQL(
+                    "ALTER TABLE tasks ADD COLUMN is_synced INTEGER DEFAULT 0"
+            );
+        }
     }
 
     // Register a new user
@@ -142,6 +144,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
+        values.put("is_synced", 0);
         values.put("user_email", email);
         values.put("title", title);
         values.put("description", description);
@@ -190,5 +193,30 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(id)}
         ) > 0;
     }
+    // Get tasks waiting for cloud synchronization
+    public Cursor getUnsyncedTasks() {
 
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        return db.rawQuery(
+                "SELECT * FROM tasks WHERE is_synced=0",
+                null
+        );
+    }
+
+    // Mark task as synchronized
+    public boolean markTaskSynced(int id) {
+
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("is_synced", 1);
+
+        return db.update(
+                "tasks",
+                values,
+                "id=?",
+                new String[]{String.valueOf(id)}
+        ) > 0;
+    }
 }

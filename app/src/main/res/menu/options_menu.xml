@@ -12,6 +12,14 @@
         android:showAsAction="never"/>
 
     <item
+        android:id="@+id/action_sync"
+        android:title="Sync to Cloud"
+        android:showAsAction="never"/>
+    <item
+        android:id="@+id/action_browser"
+        android:title="Mini Browser"
+        android:showAsAction="never"/>
+    <item
         android:id="@+id/action_logout"
         android:title="Logout"
         android:showAsAction="never"/>

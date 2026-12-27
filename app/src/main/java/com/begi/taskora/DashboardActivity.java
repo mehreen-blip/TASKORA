@@ -120,7 +120,9 @@ public class DashboardActivity extends AppCompatActivity {
                 intent.putExtra("email", userEmail);
                 startActivity(intent);
                 drawerLayout.closeDrawers();
+
             } else if (id == R.id.nav_logout) {
+                new SessionManager(this).logout();
                 Intent intent = new Intent(this, LoginActivity.class);
                 intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
                         Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -318,7 +320,13 @@ public class DashboardActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
+        if (id == R.id.action_sync) {
 
+            TaskSyncHelper.syncTasks(
+                    this, databaseHelper, userEmail);
+
+            return true;
+        }
         if (id == R.id.action_refresh) {
             loadTasks();
             Toast.makeText(this, "Tasks refreshed!", Toast.LENGTH_SHORT).show();
@@ -331,8 +339,13 @@ public class DashboardActivity extends AppCompatActivity {
             startActivity(intent);
             return true;
         }
-
+        if (id == R.id.action_browser) {
+            Intent intent = new Intent(this, WebViewActivity.class);
+            startActivity(intent);
+            return true;
+        }
         if (id == R.id.action_logout) {
+            new SessionManager(this).logout();
             Intent intent = new Intent(this, LoginActivity.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK |
                     Intent.FLAG_ACTIVITY_CLEAR_TASK);
